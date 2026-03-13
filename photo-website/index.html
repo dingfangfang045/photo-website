@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的个人相册</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="logo">📸</span>
+            <span class="brand-name">我的相册</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#home" class="active">首页</a></li>
+            <li><a href="#gallery">相册</a></li>
+            <li><a href="#about">关于我</a></li>
+        </ul>
+    </nav>
+
+    <!-- 首页横幅 -->
+    <header id="home" class="hero">
+        <div class="hero-content">
+            <h1>欢迎来到我的个人相册</h1>
+            <p>记录生活中的美好瞬间</p>
+            <a href="#gallery" class="btn-explore">浏览相册</a>
+        </div>
+        <div class="hero-overlay"></div>
+    </header>
+
+    <!-- 相册展示区 -->
+    <section id="gallery" class="gallery-section">
+        <div class="section-header">
+            <h2>我的照片</h2>
+            <p>点击图片可以查看大图</p>
+        </div>
+        <div class="gallery-container">
+            <div class="gallery-item" data-index="0">
+                <img src="images/3ab5fbb487f97b74ed769b8d4c4f36ef.jpg" alt="个人照片 1">
+                <div class="overlay">
+                    <span class="view-icon">🔍</span>
+                </div>
+            </div>
+            <!-- 您可以在这里添加更多照片 -->
+            <!--
+            <div class="gallery-item" data-index="1">
+                <img src="images/your-photo-2.jpg" alt="照片描述">
+                <div class="overlay">
+                    <span class="view-icon">🔍</span>
+                </div>
+            </div>
+            -->
+        </div>
+    </section>
+
+    <!-- 关于我 -->
+    <section id="about" class="about-section">
+        <div class="about-content">
+            <h2>关于我</h2>
+            <p>这是我的个人照片网站，用来记录和分享生活中的美好时刻。</p>
+            <p>欢迎浏览我的相册，希望这些照片能带给你一些美好的感受。</p>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <p>&copy; 2026 我的个人相册 | 用心记录每一刻</p>
+    </footer>
+
+    <!-- 灯箱模态框 -->
+    <div id="lightbox" class="lightbox">
+        <span class="close-btn">&times;</span>
+        <img class="lightbox-content" id="lightbox-img">
+        <div class="lightbox-caption" id="lightbox-caption"></div>
+        <a class="prev-btn">&#10094;</a>
+        <a class="next-btn">&#10095;</a>
+    </div>
+
+    <script>
+    // 照片网站交互脚本
+    document.addEventListener('DOMContentLoaded', function() {
+        // 获取所有元素
+        const galleryItems = document.querySelectorAll('.gallery-item');
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const lightboxCaption = document.getElementById('lightbox-caption');
+        const closeBtn = document.querySelector('.close-btn');
+        const prevBtn = document.querySelector('.prev-btn');
+        const nextBtn = document.querySelector('.next-btn');
+        const navLinks = document.querySelectorAll('.nav-links a');
+
+        let currentIndex = 0;
+        const images = [];
+
+        // 收集所有图片信息
+        galleryItems.forEach((item, index) => {
+            const img = item.querySelector('img');
+            images.push({
+                src: img.src,
+                alt: img.alt
+            });
+
+            // 点击图片打开灯箱
+            item.addEventListener('click', function() {
+                openLightbox(index);
+            });
+        });
+
+        // 打开灯箱
+        function openLightbox(index) {
+            currentIndex = index;
+            lightbox.classList.add('active');
+            updateLightboxImage();
+            document.body.style.overflow = 'hidden';
+        }
+
+        // 关闭灯箱
+        function closeLightbox() {
+            lightbox.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // 更新灯箱图片
+        function updateLightboxImage() {
+            if (images.length > 0) {
+                lightboxImg.src = images[currentIndex].src;
+                lightboxCaption.textContent = images[currentIndex].alt;
+            }
+        }
+
+        // 上一张图片
+        function prevImage() {
+            currentIndex = (currentIndex - 1 + images.length) % images.length;
+            updateLightboxImage();
+        }
+
+        // 下一张图片
+        function nextImage() {
+            currentIndex = (currentIndex + 1) % images.length;
+            updateLightboxImage();
+        }
+
+        // 事件监听器
+        closeBtn.addEventListener('click', closeLightbox);
+        prevBtn.addEventListener('click', prevImage);
+        nextBtn.addEventListener('click', nextImage);
+
+        // 点击背景关闭灯箱
+        lightbox.addEventListener('click', function(e) {
+            if (e.target === lightbox) {
+                closeLightbox();
+            }
+        });
+
+        // 键盘控制
+        document.addEventListener('keydown', function(e) {
+            if (!lightbox.classList.contains('active')) return;
+
+            switch(e.key) {
+                case 'Escape':
+                    closeLightbox();
+                    break;
+                case 'ArrowLeft':
+                    prevImage();
+                    break;
+                case 'ArrowRight':
+                    nextImage();
+                    break;
+            }
+        });
+
+        // 导航栏滚动效果
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 100) {
+                navbar.style.background = 'rgba(255, 255, 255, 0.98)';
+                navbar.style.boxShadow = '0 2px 30px rgba(0, 0, 0, 0.15)';
+            } else {
+                navbar.style.background = 'rgba(255, 255, 255, 0.95)';
+                navbar.style.boxShadow = '0 2px 20px rgba(0, 0, 0, 0.1)';
+            }
+
+            // 更新导航栏活动状态
+            updateActiveNavLink();
+        });
+
+        // 更新导航链接活动状态
+        function updateActiveNavLink() {
+            const sections = ['home', 'gallery', 'about'];
+            const scrollPos = window.scrollY + 150;
+
+            sections.forEach(sectionId => {
+                const section = document.getElementById(sectionId);
+                if (section) {
+                    const sectionTop = section.offsetTop;
+                    const sectionHeight = section.offsetHeight;
+
+                    if (scrollPos >= sectionTop && scrollPos < sectionTop + sectionHeight) {
+                        navLinks.forEach(link => {
+                            link.classList.remove('active');
+                            if (link.getAttribute('href') === '#' + sectionId) {
+                                link.classList.add('active');
+                            }
+                        });
+                    }
+                }
+            });
+        }
+
+        // 平滑滚动到锚点
+        navLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                const targetSection = document.querySelector(targetId);
+                
+                if (targetSection) {
+                    const offsetTop = targetSection.offsetTop - 80;
+                    window.scrollTo({
+                        top: offsetTop,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // 图片懒加载效果
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px 50px 0px'
+        };
+
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        galleryItems.forEach(item => {
+            item.style.opacity = '0';
+            item.style.transform = 'translateY(30px)';
+            item.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(item);
+        });
+
+        // 触摸滑动支持（移动端）
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        lightbox.addEventListener('touchstart', function(e) {
+            touchStartX = e.changedTouches[0].screenX;
+        }, false);
+
+        lightbox.addEventListener('touchend', function(e) {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        }, false);
+
+        function handleSwipe() {
+            const swipeThreshold = 50;
+            const diff = touchStartX - touchEndX;
+
+            if (Math.abs(diff) > swipeThreshold) {
+                if (diff > 0) {
+                    nextImage();
+                } else {
+                    prevImage();
+                }
+            }
+        }
+
+        console.log('📸 照片网站已加载完成！');
+    });
+    </script>
+</body>
+</html>
